@@ -4,10 +4,9 @@ const github = 'https://github.com/Catalyst-Forge-LLC/mediatuna';
 
 export default defineFilepressConfig({
 	title: 'MediaTuna',
-	description:
-		'Make older home video and audio easy to play in modern formats. Local convert to MP4 and MP3, dates kept.',
+	description: "Old camcorder clips and audio should be easy to open. MediaTuna makes MP4 and MP3 playback copies on your computer, carrying dates and tags across when they are available.",
 	tagline: 'Old files, still playable.',
-	lede: 'Hard to play · hard to date',
+	lede: "Local command-line tool for home media",
 	url: 'https://mediatuna.dev',
 	author: 'Catalyst Forge LLC',
 	logo: '/logo.png',

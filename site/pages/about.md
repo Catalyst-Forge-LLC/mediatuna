@@ -1,20 +1,10 @@
 ---
-title: Make old home video and audio easy to play, in modern formats.
-description: Make older home video and audio easy to play in modern formats. Local convert to MP4 and MP3, dates kept.
+title: "Play the recordings you kept."
+description: "Old camcorder clips and audio should be easy to open. MediaTuna makes MP4 and MP3 playback copies on your computer, carrying dates and tags across when they are available."
 order: 1
 ---
 
-**MediaTuna** makes older home video and audio easy to play in modern formats. It converts them to MP4 and MP3 on your computer and carries the dates and tags across. The new files are copies for everyday playback, not a backup. Keep the originals, backed up separately.
-
-A home archive is a pile of formats that take extra software to play, dates that broke after a copy, files scattered across folders, and no record of what you already converted. One pass. A table of planned changes first, and `--dry-run` stops there. Skip work that is already done. Originals are deleted only if you ask and confirm.
-
-<div class="cta-row">
-  <a class="cta cta-primary" href="/docs/">Read the docs →</a>
-  <a class="cta cta-secondary" href="/install">Install</a>
-  <a class="cta cta-secondary" href="https://github.com/Catalyst-Forge-LLC/mediatuna">View on GitHub</a>
-</div>
-
-<p class="kicker">Stays 100% local · a local assistant can run it</p>
+<section class="value-hero" aria-label="MediaTuna overview"><div class="value-intro"><p class="value-kind">Local command-line tool for home media</p><h1>Play the recordings you kept.</h1><p class="value-lede">Old camcorder clips and audio should be easy to open. MediaTuna makes MP4 and MP3 playback copies on your computer, carrying dates and tags across when they are available.</p><div class="cta-row"><a class="cta cta-primary" href="/install">Install MediaTuna</a><a class="cta cta-secondary" href="/docs/archive-example/">See an archive example</a></div><p class="value-limit">Preview with --dry-run first. Conversion is lossy, and these copies are not a backup. Keep the originals backed up separately. Deletion requires your request and confirmation.</p></div><figure class="value-proof"><figcaption>Illustrative conversion plan</figcaption><p><strong>On the old drive</strong><br><code>2010-09-24-Recording011.AVI</code></p><div class="value-result"><p><strong>A modern playback copy</strong><br>MP4 video, with a date from the filename when available.</p></div><p><strong>Before writing</strong><br>Read the planned names and date sources. Try a short sample.</p><p class="value-note">Later runs skip work already converted. Dates are not invented.</p></figure></section>
 
 ## First archive
 
