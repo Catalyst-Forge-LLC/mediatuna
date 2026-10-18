@@ -23,9 +23,10 @@ EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"} | ({".heic", ".heif"}
 SKIP_DIRS = {".git", "node_modules", "$RECYCLE.BIN", "System Volume Information", ".venv"}
 
 
-def walk(root: Path):
+def walk(root: Path, exclude=()):
+    ex = {os.path.normcase(os.path.abspath(e)) for e in exclude}
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".") and os.path.normcase(os.path.abspath(os.path.join(dirpath, d))) not in ex)
         for f in sorted(filenames):
             if Path(f).suffix.lower() in EXTS:
                 yield Path(dirpath) / f
@@ -79,17 +80,34 @@ def main():
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--device", default=None)
+    ap.add_argument("--exclude", action="append", default=[], help="folder to skip (e.g. the index folder)")
     ap.add_argument("--thumbs", default=None, help="write 768px JPEG previews here for rows needing vision review")
     ap.add_argument("--thumb-below", type=float, default=0.0, help="confidence below which a preview is written")
     ap.add_argument("--thumb-labels", default="", help="comma list of labels that always get a preview")
     a = ap.parse_args()
 
+    # Use cached CLIP weights without contacting Hugging Face; download only if they are not cached yet.
+    online = os.environ.get("MEDIATUNA_HF_ONLINE") == "1"
+    if not online:
+        os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     import torch, open_clip
     cfg = yaml.safe_load(Path(a.categories).read_text(encoding="utf-8"))
     cats = cfg["categories"]
     names = list(cats)
     device = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
-    model, _, preprocess = open_clip.create_model_and_transforms(cfg.get("model", "ViT-L-14"), pretrained=cfg.get("pretrained", "openai"), device=device)
+    print(json.dumps({"event": "loading", "model": cfg.get("model"), "device": device}), file=sys.stderr, flush=True)
+    try:
+        model, _, preprocess = open_clip.create_model_and_transforms(cfg.get("model", "ViT-L-14"), pretrained=cfg.get("pretrained", "openai"), device=device)
+    except Exception as e:
+        if online:
+            raise
+        print(json.dumps({"event": "downloading", "reason": str(e)[:200]}), file=sys.stderr, flush=True)
+        os.environ["MEDIATUNA_HF_ONLINE"] = "1"
+        os.environ.pop("HF_HUB_OFFLINE", None)
+        sys.stderr.flush(); sys.stdout.flush()
+        import subprocess
+        sys.exit(subprocess.call([sys.executable] + sys.argv))
     model.eval()
     tok = open_clip.get_tokenizer(cfg.get("model", "ViT-L-14"))
     with torch.no_grad():
@@ -107,7 +125,7 @@ def main():
     done = load_done(out_path)
     todo = []
     skipped = 0
-    for p in walk(root):
+    for p in walk(root, a.exclude):
         st = p.stat()
         key = str(p)
         if done.get(key) == (st.st_size, int(st.st_mtime)):

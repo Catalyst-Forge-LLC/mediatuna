@@ -128,8 +128,11 @@ if (process.argv[2] === 'photos') {
     const { photosMain } = await import('./lib/photos/cli.js');
     try { process.exitCode = await photosMain(process.argv.slice(3)); }
     catch (err) { console.error('mediatuna photos: ' + err.message); process.exitCode = 1; }
-    await new Promise(r => setImmediate(r));
-    if (process.exitCode !== undefined) process.exit(process.exitCode);
+    // Let handles that are still closing (fetch sockets, child-process pipes) finish first:
+    // process.exit during that window aborts Node 25 on Windows (UV_HANDLE_CLOSING assertion, exit 0xC0000409).
+    try { await globalThis[Symbol.for('undici.globalDispatcher.1')]?.close?.(); } catch { /* ignore */ }
+    await new Promise(r => setTimeout(r, 100));
+    process.exit(process.exitCode ?? 0);
 }
 
 function parseCli() {

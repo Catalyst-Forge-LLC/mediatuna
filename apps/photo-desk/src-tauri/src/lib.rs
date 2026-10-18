@@ -79,6 +79,27 @@ async fn start_viewer(out: String, procs: State<'_, Procs>) -> Result<ViewerInfo
 }
 
 #[derive(Deserialize)]
+struct PreflightOpts { root: String, out: String, threshold: f64, no_ollama: bool, model: Option<String>, limit: u32, categories: Option<String> }
+
+/// Checks before Start: runs `mediatuna photos preflight` (reads no photo content) and returns its JSON.
+#[tauri::command]
+async fn preflight(opts: PreflightOpts) -> Result<serde_json::Value, String> {
+    let mut a: Vec<String> = vec!["photos".into(), "preflight".into(), opts.root.clone(), "--out".into(), opts.out.clone(), "--threshold".into(), format!("{}", opts.threshold)];
+    if opts.no_ollama { a.push("--no-ollama".into()); }
+    if let Some(m) = opts.model.as_ref().filter(|m| !m.is_empty()) { a.push("--model".into()); a.push(m.clone()); }
+    if opts.limit > 0 { a.push("--limit".into()); a.push(opts.limit.to_string()); }
+    if let Some(c) = opts.categories.as_ref().filter(|c| !c.is_empty()) { a.push("--categories".into()); a.push(c.clone()); }
+    let cwd = std::env::temp_dir();
+    let out = node_cmd(&a, &cwd).output().map_err(|e| format!("cannot start node ({}): {e}", cli_path().display()))?;
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let line = stdout.lines().rev().find(|l| l.trim_start().starts_with('{')).unwrap_or("");
+    serde_json::from_str(line).map_err(|_| {
+        let err = String::from_utf8_lossy(&out.stderr);
+        format!("pre-flight failed: {}", if err.trim().is_empty() { stdout.trim().to_string() } else { err.trim().to_string() })
+    })
+}
+
+#[derive(Deserialize)]
 struct RunOpts { root: String, out: String, threshold: f64, no_ollama: bool, model: Option<String>, detail: Vec<String>, limit: u32, categories: Option<String>, reclassify: bool }
 
 #[derive(Serialize, Clone)]
@@ -149,7 +170,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Procs::default())
-        .invoke_handler(tauri::generate_handler![repo_info, start_viewer, start_run, stop_run])
+        .invoke_handler(tauri::generate_handler![repo_info, start_viewer, start_run, stop_run, preflight])
         .on_window_event(|w, e| {
             if let tauri::WindowEvent::Destroyed = e {
                 use tauri::Manager;
