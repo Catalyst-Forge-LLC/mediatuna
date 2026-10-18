@@ -4,7 +4,28 @@ description: "Old camcorder clips and audio should be easy to open. MediaTuna ma
 order: 1
 ---
 
-<section class="value-hero" aria-label="MediaTuna overview"><div class="value-intro"><p class="value-kind">Local command-line tool for home media</p><h1>Play the recordings you kept.</h1><p class="value-lede">Old camcorder clips and audio should be easy to open. MediaTuna makes MP4 and MP3 playback copies on your computer, carrying dates and tags across when they are available.</p><div class="cta-row"><a class="cta cta-primary" href="/install">Install MediaTuna</a><a class="cta cta-secondary" href="/docs/archive-example/">See an archive example</a></div><p class="value-limit">Preview with --dry-run first. Conversion is lossy, and these copies are not a backup. Keep the originals backed up separately. Deletion requires your request and confirmation.</p></div><figure class="value-proof"><figcaption>Illustrative conversion plan</figcaption><p><strong>On the old drive</strong><br><code>2010-09-24-Recording011.AVI</code></p><div class="value-result"><p><strong>A modern playback copy</strong><br>MP4 video, with a date from the filename when available.</p></div><p><strong>Before writing</strong><br>Read the planned names and date sources. Try a short sample.</p><p class="value-note">Later runs skip work already converted. Dates are not invented.</p></figure></section>
+<section class="value-hero" aria-label="MediaTuna overview"><div class="value-intro"><div class="value-headline"><p class="value-kind">Local command-line tool for home media</p><h1>Play the recordings you kept.</h1></div><div class="value-pitch"><p class="value-lede">Old camcorder clips and audio should be easy to open. MediaTuna makes MP4 and MP3 playback copies on your computer, carrying dates and tags across when they are available.</p><div class="cta-row"><a class="cta cta-primary" href="/install">Install MediaTuna</a><a class="cta cta-secondary" href="#conversion-example">See the planned playback copy</a></div><p class="value-limit">Preview with --dry-run first. Conversion is lossy, and these copies are not a backup. Keep the originals backed up separately. Deletion requires your request and confirmation.</p></div></div>
+<figure class="value-proof worked-example" id="conversion-example" tabindex="-1">
+<figcaption>Give an old camcorder clip a playback copy you can identify</figcaption>
+<p class="example-context">One file from the fictional archive walkthrough. The plan shows the destination and date source before conversion writes anything.</p>
+<section class="example-step" aria-labelledby="example-step-1">
+<h2 id="example-step-1"><span>1 · Original recording</span> An AVI with a date in its name</h2>
+<pre><code>archives/sample-shelf/
+  2010-09-24-Recording011.AVI</code></pre><p>The filename supplies <strong>24 September 2010</strong>. It supplies no time of day.</p>
+</section>
+<section class="example-step example-report" aria-labelledby="example-step-2">
+<h2 id="example-step-2"><span>2 · Preview before writing</span> Check the name and the date source</h2>
+<pre><code>mediatuna "./archives/sample-shelf" \
+  --dry-run --output "./converted"</code></pre><p><strong>Planned destination:</strong><br><code>converted/2010-09-24-Recording011.mp4</code></p><p><strong>Date source:</strong> filename, date only. No clock time is invented. Dry-run writes no playback copy.</p>
+</section>
+<section class="example-step" aria-labelledby="example-step-3">
+<h2 id="example-step-3"><span>3 · After you convert</span> Open the MP4 and keep the original</h2>
+<pre><code>converted/
+  2010-09-24-Recording011.mp4</code></pre><p>Try the 20-second sample first. Then run the conversion and check the playback copy.</p><p class="example-payoff">You can identify and play the recording without relying on the old AVI format.</p><p>A later run skips this destination if it already probes as usable.</p>
+</section>
+<p class="value-note">Illustrative file flow, not a conversion performed here. Conversion is lossy. The AVI stays unless you separately request and confirm deletion; keep a separate backup.</p>
+<p class="example-links"><a href="/docs/archive-example/">Read the full archive walkthrough</a></p>
+</figure></section>
 
 ## First archive
 
