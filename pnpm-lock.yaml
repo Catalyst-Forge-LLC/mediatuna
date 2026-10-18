@@ -17,6 +17,9 @@ importers:
       glob:
         specifier: ^11.0.0
         version: 11.1.0
+      yaml:
+        specifier: ^2.6.0
+        version: 2.9.1
 
 packages:
 
@@ -116,6 +119,11 @@ packages:
     engines: {node: '>= 8'}
     hasBin: true
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
 snapshots:
 
   '@isaacs/cliui@9.0.0': {}
@@ -200,3 +208,5 @@ snapshots:
   which@2.0.2:
     dependencies:
       isexe: 2.0.0
+
+  yaml@2.9.1: {}

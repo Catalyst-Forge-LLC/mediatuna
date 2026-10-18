@@ -9,3 +9,11 @@ vidtuna-failed.txt
 *.log
 .DS_Store
 Thumbs.db
+tools/photo_clip/.venv/
+__pycache__/
+mediatuna-photos/
+apps/photo-desk/node_modules/
+apps/photo-desk/.svelte-kit/
+apps/photo-desk/build/
+apps/photo-desk/src-tauri/target/
+apps/photo-desk/src-tauri/gen/

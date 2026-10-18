@@ -124,6 +124,14 @@ Exit codes: 0 success, 1 encode/read failures, 2 usage or missing dependencies, 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
 
+if (process.argv[2] === 'photos') {
+    const { photosMain } = await import('./lib/photos/cli.js');
+    try { process.exitCode = await photosMain(process.argv.slice(3)); }
+    catch (err) { console.error('mediatuna photos: ' + err.message); process.exitCode = 1; }
+    await new Promise(r => setImmediate(r));
+    if (process.exitCode !== undefined) process.exit(process.exitCode);
+}
+
 function parseCli() {
     try {
         const { values, positionals } = parseArgs({

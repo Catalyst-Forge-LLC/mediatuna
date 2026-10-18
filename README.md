@@ -47,6 +47,19 @@ Fictional before and after: [docs/archive-example.md](docs/archive-example.md). 
 
 Stays 100% local. Flags, logging, dates, and recovery live in the [docs](docs/README.md).
 
+## Photos
+
+`mediatuna photos <dir>` sorts a photo archive locally into family, car, check, document, landscape, pets, food and other.
+CLIP runs on your GPU first, and only the unsure photos go to a local Ollama vision model. Each photo gets a `<photo>.yaml`
+sidecar (never overwritten), and `photos.json` indexes them all. `mediatuna photos view` opens a loopback viewer, and
+`apps/photo-desk` is the desktop app. Originals are only read. See [docs/photos.md](docs/photos.md).
+
+```bash
+powershell -ExecutionPolicy Bypass -File tools/photo_clip/setup.ps1   # once: local CUDA venv
+node index.js photos /d/Photos --out /d/photo-index --dry-run
+node index.js photos view --out /d/photo-index
+```
+
 ## Agents
 
 A **local agent** (Cursor, Claude Code, and the like) can dry-run, sample, and convert for you. It should call `mediatuna`, not invent an ffmpeg command line. [Agents](docs/agents.md).

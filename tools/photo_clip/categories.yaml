@@ -1,0 +1,44 @@
+# Zero-shot categories for archivetuna photos. Each category gets several prompts;
+# image/text similarity is averaged over a category's prompts. Edit freely.
+model: ViT-L-14-quickgelu  # quickgelu matches the openai weights
+pretrained: openai
+categories:
+  family:
+    - a family photo of people
+    - a candid snapshot of people at home
+    - a group photo of friends and family
+    - a portrait photo of a person
+    - children playing
+    - people at a birthday party or holiday gathering
+  car:
+    - a photo of a car
+    - a photo of a truck or vehicle
+    - a car engine or car interior
+    - a damaged car after an accident
+  check:
+    - a photo of a bank check
+    - a photo of a personal check for mobile deposit
+    - a photo of a money order or cheque
+  document:
+    - a photo of a paper document
+    - a photo of a receipt
+    - a screenshot of a phone or computer screen
+    - a photo of a form, letter, or invoice
+    - a photo of a whiteboard or handwritten notes
+  landscape:
+    - a landscape photo of nature
+    - a photo of mountains, a beach, or a forest
+    - a sunset or sky
+    - a city skyline or street scene
+  pets:
+    - a photo of a dog
+    - a photo of a cat
+    - a photo of a pet or animal
+  food:
+    - a photo of food on a plate
+    - a photo of a meal or dessert
+  other:
+    - a photo of an object
+    - a photo of a household item or product
+    - a blurry or accidental photo
+    - a photo of a building or room interior

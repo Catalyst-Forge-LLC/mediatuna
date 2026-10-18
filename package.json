@@ -14,11 +14,13 @@
     "test:ffmpeg": "node --test test/integration/**/*.test.js",
     "site:dev": "pnpm --dir site dev",
     "site:build": "pnpm --dir site build",
-    "ship": "pnpm --dir site run ship"
+    "ship": "pnpm --dir site run ship",
+    "test:photo-desk": "node --test apps/photo-desk/tests/*.test.mjs"
   },
   "dependencies": {
     "cli-progress": "^3.12.0",
-    "glob": "^11.0.0"
+    "glob": "^11.0.0",
+    "yaml": "^2.6.0"
   },
   "pnpm": {
     "overrides": {
@@ -33,7 +35,10 @@
     "ffmpeg",
     "nvenc",
     "batch",
-    "metadata"
+    "metadata",
+    "photos",
+    "clip",
+    "ollama"
   ],
   "author": "Catalyst Forge LLC",
   "license": "MIT",
@@ -48,6 +53,10 @@
   "files": [
     "index.js",
     "lib",
-    "skills"
+    "skills",
+    "tools/photo_clip/*.py",
+    "tools/photo_clip/*.yaml",
+    "tools/photo_clip/requirements.txt",
+    "tools/photo_clip/setup.ps1"
   ]
 }
