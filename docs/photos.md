@@ -10,22 +10,33 @@ screenshots.
 1. **CLIP pass (fast, GPU).** `tools/photo_clip/classify.py` scores every image
    against the prompt sets in `tools/photo_clip/categories.yaml` with an
    open_clip model (default ViT-L/14, OpenAI weights) on CUDA. Results are
-   appended to `<out>/photos-clip.jsonl`. Re-runs skip rows whose path, size
+   appended to `<dir>/.index/photos-clip.jsonl`. Re-runs skip rows whose path, size
    and mtime are unchanged, so an interrupted run resumes.
 2. **Vision pass (slow, only the unsure ones).** Photos with CLIP confidence
    below `--threshold` (default 0.6), or in a `--detail` category, go to a local
    Ollama vision model (default `gemma4:12b`) through the same loopback-only,
    no-cloud-model guard MediaTuna uses everywhere. It sends a 768px preview
-   (in `<out>/thumbs`), not the original, and returns category, description,
+   (in `<dir>/.index/thumbs`), not the original, and returns category, description,
    tags and people count against a JSON schema. Answers are cached in
-   `<out>/photos-ollama.json`.
+   `<dir>/.index/photos-ollama.json`.
 3. **Sidecars + index.** Each photo gets `<photo>.<ext>.yaml` beside it, for example
    `IMG_1234.JPG.yaml`. The file is created with `wx` and is never
-   overwritten, so your edits and the `notes:` block are safe. `<out>/photos.json`
+   overwritten, so your edits and the `notes:` block are safe. `<dir>/.index/photos.json`
    indexes every photo for a future viewer.
 
 Originals are opened read-only. They are never moved, renamed, re-encoded or
 tagged.
+
+## Where results go
+
+Everything except the sidecars goes in a hidden `.index` folder inside the folder you scan:
+`photos.json`, the CLIP results (`photos-clip*.jsonl`), the Ollama cache, previews (`thumbs`, `view-thumbs`)
+and categories you edit (`categories.yaml`). On Windows the folder is marked hidden.
+
+- Every folder named `.index`, at any depth, is skipped when scanning.
+- **Nested scans:** if you scanned `D:\Photos\2009` earlier and now scan `D:\Photos`, photos that already
+  have a sidecar are added to the new index straight from their sidecar. They are not re-run through CLIP or Ollama
+  (unless `--reclassify`). The child `D:\Photos\2009\.index` is ignored, and caches are not merged.
 
 ## Setup (once)
 
@@ -43,15 +54,14 @@ interpreter.
 ## Run
 
 ```powershell
-mediatuna photos D:\Photos --out D:\photo-index --dry-run
-mediatuna photos D:\Photos --out D:\photo-index --limit 200      # try a slice
-mediatuna photos D:\Photos --out D:\photo-index --no-ollama      # CLIP only, fastest
-mediatuna photos D:\Photos --out D:\photo-index --threshold 0.5 --detail check,document
+mediatuna photos D:\Photos --dry-run
+mediatuna photos D:\Photos --limit 200      # try a slice
+mediatuna photos D:\Photos --no-ollama      # CLIP only, fastest
+mediatuna photos D:\Photos --threshold 0.5 --detail check,document
 ```
 
 | Option | Meaning |
 | --- | --- |
-| `--out DIR` | index, caches and previews (default `./mediatuna-photos`) |
 | `--threshold N` | CLIP confidence below which Ollama reviews the photo (0-1, default 0.6) |
 | `--detail CATS` | comma list of categories that always get an Ollama description |
 | `--no-ollama` | CLIP only; sidecars carry the CLIP label |
@@ -92,13 +102,13 @@ phone names. File mtime is the last resort.
 
 Edit `tools/photo_clip/categories.yaml`. Each category is a list of prompts,
 and more varied prompts work better. After changing categories, delete
-`<out>/photos-clip.jsonl` to re-score. Existing sidecars stay as they are;
+`<dir>/.index/photos-clip.jsonl` to re-score. Existing sidecars stay as they are;
 delete the ones you want regenerated.
 
 ## View and correct
 
 ```powershell
-mediatuna photos view --out D:\photo-index [--port 8765]
+mediatuna photos view D:\Photos [--port 8765]
 ```
 
 This opens a viewer at `http://127.0.0.1:<port>/`. It listens only on loopback,
@@ -106,7 +116,7 @@ checks the Host header, and loads nothing from the internet.
 
 - **Grid:** a virtualized thumbnail grid that stays fast with 50k photos.
   Previews are made on demand by `tools/photo_clip/thumbs.py` and cached in
-  `<out>/view-thumbs`. Originals are only read.
+  `<dir>/.index/view-thumbs`. Originals are only read.
 - **Filters:** category (multi-select), year, month, confidence range, source
   (clip/ollama/human), tag, camera, GPS, and a search over path, description
   and tags. You can sort by date or by lowest confidence.

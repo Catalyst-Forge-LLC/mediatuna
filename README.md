@@ -56,8 +56,9 @@ sidecar (never overwritten), and `photos.json` indexes them all. `mediatuna phot
 
 ```bash
 powershell -ExecutionPolicy Bypass -File tools/photo_clip/setup.ps1   # once: local CUDA venv
-node index.js photos /d/Photos --out /d/photo-index --dry-run
-node index.js photos view --out /d/photo-index
+node index.js photos /d/Photos --dry-run
+node index.js photos /d/Photos          # results in /d/Photos/.index (hidden)
+node index.js photos view /d/Photos
 ```
 
 ## Agents

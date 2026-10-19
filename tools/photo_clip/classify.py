@@ -23,10 +23,10 @@ EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"} | ({".heic", ".heif"}
 SKIP_DIRS = {".git", "node_modules", "$RECYCLE.BIN", "System Volume Information", ".venv"}
 
 
-def walk(root: Path, exclude=()):
-    ex = {os.path.normcase(os.path.abspath(e)) for e in exclude}
+def walk(root: Path):
+    # skips every dot-folder, including each scan's ".index" at any depth
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".") and os.path.normcase(os.path.abspath(os.path.join(dirpath, d))) not in ex)
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith("."))
         for f in sorted(filenames):
             if Path(f).suffix.lower() in EXTS:
                 yield Path(dirpath) / f
@@ -80,7 +80,7 @@ def main():
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--device", default=None)
-    ap.add_argument("--exclude", action="append", default=[], help="folder to skip (e.g. the index folder)")
+    ap.add_argument("--skip-sidecars", action="store_true", help="skip photos that already have a <photo>.yaml sidecar")
     ap.add_argument("--thumbs", default=None, help="write 768px JPEG previews here for rows needing vision review")
     ap.add_argument("--thumb-below", type=float, default=0.0, help="confidence below which a preview is written")
     ap.add_argument("--thumb-labels", default="", help="comma list of labels that always get a preview")
@@ -125,7 +125,10 @@ def main():
     done = load_done(out_path)
     todo = []
     skipped = 0
-    for p in walk(root, a.exclude):
+    for p in walk(root):
+        if a.skip_sidecars and p.with_name(p.name + ".yaml").exists():
+            skipped += 1
+            continue
         st = p.stat()
         key = str(p)
         if done.get(key) == (st.st_size, int(st.st_mtime)):

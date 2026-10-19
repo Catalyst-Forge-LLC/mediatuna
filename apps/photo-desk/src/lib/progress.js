@@ -53,9 +53,3 @@ export function fmtDuration(s) {
   s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
   return h ? `${h}h ${m}m` : m ? `${m}m ${r}s` : `${r}s`;
 }
-/** Suggested index folder: sibling "<photos>-index". */
-export function suggestIndex(root) {
-  if (!root) return '';
-  const trimmed = root.replace(/[\\/]+$/, '');
-  return /^[A-Za-z]:$/.test(trimmed) ? trimmed + '\\photos-index' : trimmed + '-index';
-}

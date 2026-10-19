@@ -4,13 +4,12 @@
   import { listen } from '@tauri-apps/api/event';
   import { open as openDialog } from '@tauri-apps/plugin-dialog';
   import { makeApi } from '$lib/api.js';
-  import { newProgress, applyLine, stats, fmtDuration, finish, isActive, suggestIndex, PHASE_LABEL } from '$lib/progress.js';
+  import { newProgress, applyLine, stats, fmtDuration, finish, isActive, PHASE_LABEL } from '$lib/progress.js';
   import { filterPhotos, emptyFilter, toCsv, toList } from '$lib/filters.js';
   import { parseCategories, serializeCategories, validName } from '$lib/categories.js';
 
   let tab = $state('run');
   let root = $state(localStorage.getItem('pd.root') || '');
-  let out = $state(localStorage.getItem('pd.out') || '');
   let repo = $state(null), api = $state(null), viewerErr = $state('');
   // run options (defaults are sensible; Advanced is collapsed)
   let threshold = $state(0.6), noOllama = $state(false), model = $state('gemma4:12b'), models = $state([]), detail = $state([]), limit = $state(0), reclassify = $state(false), useCustomCats = $state(false);
@@ -30,40 +29,37 @@
   const cameras = $derived([...new Set(all.map(p => p.camera).filter(Boolean))].sort());
   const st = $derived(stats(prog, now));
   const active = $derived(isActive(prog));
-  const canStart = $derived(!!root && !!out && !!pf?.ok && !pfBusy && !running);
-  const startHint = $derived(!root ? 'Step 1: choose the photos to classify.' : !out ? 'Step 2: choose the library / index folder.' : pfBusy ? 'Checking…' :
+  const canStart = $derived(!!root && !!pf?.ok && !pfBusy && !running);
+  const startHint = $derived(!root ? 'Step 1: choose the photos to classify.' : pfBusy ? 'Checking…' :
     pfErr ? pfErr : pf && !pf.ok ? 'Fix the problems above first.' : running ? 'A run is in progress.' : '');
   const pct = $derived(Math.round(threshold * 100));
 
   onMount(() => {
-    invoke('repo_info').then(r => { repo = r; if (!root && r.default_root) root = r.default_root; if (!out && r.default_out) out = r.default_out; if (out) connect(); check(); });
+    invoke('repo_info').then(r => { repo = r; if (!root && r.default_root) root = r.default_root; if (root) connect(); check(); });
     const t = setInterval(() => now = Date.now(), 1000);
     const un1 = listen('run-line', e => { const l = e.payload.line; prog = applyLine(prog, l); log = [...log.slice(-400), l]; });
     const un2 = listen('run-exit', async e => {
       running = false;
       prog = finish(prog, e.payload.code, { cancelled: e.payload.cancelled && !paused, paused: e.payload.cancelled && paused });
       log = [...log, `— ${prog.phase} (exit ${e.payload.code ?? '–'}) —`];
-      if (api) { try { await api.reload(); await loadIndex(); } catch {} } else if (out) connect();
+      if (api) { try { await api.reload(); await loadIndex(); } catch {} } else if (root) connect();
       check();
     });
     return () => { clearInterval(t); un1.then(u => u()); un2.then(u => u()); };
   });
 
-  async function pick(which) {
-    const p = await openDialog({ directory: true, multiple: false, title: which === 'root' ? 'Choose the photos to classify' : 'Choose the library / index folder' });
+  async function pick() {
+    const p = await openDialog({ directory: true, multiple: false, title: 'Choose the photos to classify' });
     if (typeof p !== 'string') return;
-    if (which === 'root') { root = p; if (!out) out = suggestIndex(p); } else out = p;
-    saveFolders(); if (which === 'out' || !api) connect(); check();
+    root = p; localStorage.setItem('pd.root', p); connect(); check();
   }
-  function useSuggested() { out = suggestIndex(root); saveFolders(); connect(); check(); }
-  function saveFolders() { localStorage.setItem('pd.root', root); localStorage.setItem('pd.out', out); }
 
   /** Pre-flight: validates folders, counts photos, checks GPU/Ollama, estimates time. Debounced via sequence number. */
   async function check() {
-    if (!root || !out) { pf = null; pfErr = ''; return; }
+    if (!root) { pf = null; pfErr = ''; return; }
     const seq = ++pfSeq; pfBusy = true; pfErr = '';
     try {
-      const r = await invoke('preflight', { opts: { root, out, threshold: +threshold, no_ollama: noOllama, model, limit: +limit || 0, categories: useCustomCats && catInfo?.custom ? catInfo.path : null } });
+      const r = await invoke('preflight', { opts: { root, threshold: +threshold, no_ollama: noOllama, model, limit: +limit || 0, categories: useCustomCats && catInfo?.custom ? catInfo.path : null } });
       if (seq !== pfSeq) return;
       pf = r; if (r.ollama?.models?.length) { models = r.ollama.models; }
     } catch (e) { if (seq === pfSeq) { pf = null; pfErr = String(e); } }
@@ -74,7 +70,7 @@
 
   async function connect() {
     viewerErr = ''; api = null; all = [];
-    try { const v = await invoke('start_viewer', { out }); api = makeApi(v.url, v.token); await loadIndex(); loadCats(); }
+    try { const v = await invoke('start_viewer', { root }); api = makeApi(v.url, v.token); await loadIndex(); loadCats(); }
     catch (e) { viewerErr = String(e).includes('No photos.json') ? '' : String(e); }
   }
   async function loadIndex() { const d = await api.index(); all = d.photos; sel = new Set(); }
@@ -88,7 +84,7 @@
     if (!resume) log = [];
     paused = false; running = true;
     try {
-      lastArgs = await invoke('start_run', { opts: { root, out, threshold: +threshold, no_ollama: noOllama, model, detail: [...detail], limit: +limit || 0,
+      lastArgs = await invoke('start_run', { opts: { root, threshold: +threshold, no_ollama: noOllama, model, detail: [...detail], limit: +limit || 0,
         categories: useCustomCats && catInfo?.custom ? catInfo.path : null, reclassify } });
       log = [...log, '$ mediatuna ' + lastArgs.join(' ')];
     } catch (e) {
@@ -156,7 +152,7 @@
   <header>
     <b>MediaTuna Photo Desk</b>
     <button class:on={tab === 'run'} onclick={() => tab = 'run'}>Classify</button>
-    <button class:on={tab === 'browse'} onclick={() => tab = 'browse'} disabled={!api} title={api ? 'Browse and correct classified photos' : 'Available after the first run creates photos.json in the index folder'}>Browse{api ? ` (${all.length})` : ''}</button>
+    <button class:on={tab === 'browse'} onclick={() => tab = 'browse'} disabled={!api} title={api ? 'Browse and correct classified photos' : 'Available after the first run creates .index/photos.json in the photos folder'}>Browse{api ? ` (${all.length})` : ''}</button>
     <button class:on={tab === 'cats'} onclick={() => tab = 'cats'} disabled={!api} title={api ? 'Edit categories and prompts' : 'Available after the first run'}>Categories</button>
     {#if !api}<span class="dim">Browse and Categories open after the first run.</span>{/if}
     {#if repo && !repo.cli_exists}<span class="err">CLI not built: {repo.cli} — run pnpm install in the MediaTuna repo</span>{/if}
@@ -169,26 +165,14 @@
           <div class="num">1</div>
           <div class="body">
             <h3>Photos to classify</h3>
-            <p class="help">The folder tree with your photos (for example camera dumps by year and month). A small <code>photo.jpg.yaml</code> note is written beside each photo; the photos themselves are never moved or changed.</p>
-            <div class="row"><button onclick={() => pick('root')} title="Pick the top folder of your photo archive">Choose folder…</button><code class="path">{root || 'nothing chosen yet'}</code></div>
-          </div>
-        </div>
-        <div class="step" class:done={!!out} class:off={!root}>
-          <div class="num">2</div>
-          <div class="body">
-            <h3>Library / index folder</h3>
-            <p class="help">Where MediaTuna keeps <code>photos.json</code>, caches and thumbnails. Use a separate folder next to your photos so the archive stays clean.</p>
-            <div class="row">
-              <button onclick={() => pick('out')} disabled={!root} title="Pick or create a folder for the index">Choose folder…</button>
-              {#if root && out !== suggestIndex(root)}<button class="ghost" onclick={useSuggested} title="Use a sibling folder named after your photos folder">Use {suggestIndex(root)}</button>{/if}
-              <code class="path">{out || 'nothing chosen yet'}</code>
-            </div>
-            {#if pf?.index?.willCreate}<p class="dim">This folder will be created when the run starts.</p>{/if}
+            <p class="help">The folder tree with your photos (for example camera dumps by year and month). A small <code>photo.jpg.yaml</code> note is written beside each photo; the photos themselves are never moved or changed.
+              The index, caches and thumbnails go in a hidden <code>.index</code> folder inside it. Photos that already have notes (for example from scanning a subfolder earlier) are reused, not re-classified.</p>
+            <div class="row"><button onclick={pick} title="Pick the top folder of your photo archive">Choose folder…</button><code class="path">{root || 'nothing chosen yet'}</code></div>
             {#if viewerErr}<p class="err">{viewerErr}</p>{/if}
           </div>
         </div>
-        <div class="step" class:off={!root || !out}>
-          <div class="num">3</div>
+        <div class="step" class:off={!root}>
+          <div class="num">2</div>
           <div class="body">
             <h3>Options</h3>
             <div class="opts">
@@ -213,8 +197,8 @@
             </details>
           </div>
         </div>
-        <div class="step" class:off={!root || !out}>
-          <div class="num">4</div>
+        <div class="step" class:off={!root}>
+          <div class="num">3</div>
           <div class="body">
             <h3>Check and start</h3>
             {#if pfBusy}<p class="dim">Checking folders, GPU and Ollama…</p>{/if}
@@ -234,7 +218,7 @@
               {#if !running}
                 <button class="primary" onclick={() => startRun(false)} disabled={!canStart} title={startHint}>Start</button>
                 {#if paused}<button onclick={() => startRun(true)} title="Continue; finished photos are skipped">Resume</button>{/if}
-                <button class="ghost" onclick={check} disabled={!root || !out || pfBusy}>Re-check</button>
+                <button class="ghost" onclick={check} disabled={!root || pfBusy}>Re-check</button>
               {:else}
                 <button onclick={pauseRun} title="Stops now; Resume continues where it left off">Pause</button>
                 <button onclick={cancelRun} title="Stops now; finished work is kept">Cancel</button>
@@ -312,7 +296,7 @@
     {/if}
   {:else if tab === 'cats' && cats}
     <section class="pad">
-      <p class="dim">Editing {catInfo?.custom ? catInfo.path : 'the built-in defaults (saving writes categories.yaml into the index folder)'} · CLIP model {cats.model}/{cats.pretrained}</p>
+      <p class="dim">Editing {catInfo?.custom ? catInfo.path : 'the built-in defaults (saving writes .index/categories.yaml in the photos folder)'} · CLIP model {cats.model}/{cats.pretrained}</p>
       {#each cats.categories as c, ci}
         <div class="cat">
           <input class="name" bind:value={c.name}> <button onclick={() => c.prompts.push('')}>+ prompt</button> <button onclick={() => cats.categories.splice(ci, 1)}>Remove category</button>

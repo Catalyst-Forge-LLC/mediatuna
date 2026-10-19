@@ -39,23 +39,23 @@ fn kill_tree(child: &mut Child) {
 }
 
 #[derive(Serialize)]
-struct RepoInfo { repo: String, cli: String, cli_exists: bool, default_out: Option<String>, default_root: Option<String> }
+struct RepoInfo { repo: String, cli: String, cli_exists: bool, default_root: Option<String> }
 
 #[tauri::command]
 fn repo_info() -> RepoInfo {
     let cli = cli_path();
-    RepoInfo { repo: repo_root().display().to_string(), cli_exists: cli.exists(), cli: cli.display().to_string(), default_out: std::env::var("PHOTO_DESK_OUT").ok(), default_root: std::env::var("PHOTO_DESK_ROOT").ok() }
+    RepoInfo { repo: repo_root().display().to_string(), cli_exists: cli.exists(), cli: cli.display().to_string(), default_root: std::env::var("PHOTO_DESK_ROOT").ok() }
 }
 
 #[derive(Serialize, Deserialize, Clone)]
 struct ViewerInfo { url: String, token: String }
 
 #[tauri::command]
-async fn start_viewer(out: String, procs: State<'_, Procs>) -> Result<ViewerInfo, String> {
+async fn start_viewer(root: String, procs: State<'_, Procs>) -> Result<ViewerInfo, String> {
     let mut guard = procs.viewer.lock().unwrap();
     if let Some(mut old) = guard.take() { kill_tree(&mut old); }
-    let outp = PathBuf::from(&out);
-    let mut child = node_cmd(&["photos".into(), "view".into(), "--out".into(), out.clone(), "--app".into()], &outp)
+    let rootp = PathBuf::from(&root);
+    let mut child = node_cmd(&["photos".into(), "view".into(), root.clone(), "--app".into()], &rootp)
         .spawn().map_err(|e| format!("cannot start node: {e}"))?;
     let stdout = child.stdout.take().unwrap();
     let mut reader = BufReader::new(stdout);
@@ -79,12 +79,12 @@ async fn start_viewer(out: String, procs: State<'_, Procs>) -> Result<ViewerInfo
 }
 
 #[derive(Deserialize)]
-struct PreflightOpts { root: String, out: String, threshold: f64, no_ollama: bool, model: Option<String>, limit: u32, categories: Option<String> }
+struct PreflightOpts { root: String, threshold: f64, no_ollama: bool, model: Option<String>, limit: u32, categories: Option<String> }
 
 /// Checks before Start: runs `mediatuna photos preflight` (reads no photo content) and returns its JSON.
 #[tauri::command]
 async fn preflight(opts: PreflightOpts) -> Result<serde_json::Value, String> {
-    let mut a: Vec<String> = vec!["photos".into(), "preflight".into(), opts.root.clone(), "--out".into(), opts.out.clone(), "--threshold".into(), format!("{}", opts.threshold)];
+    let mut a: Vec<String> = vec!["photos".into(), "preflight".into(), opts.root.clone(), "--threshold".into(), format!("{}", opts.threshold)];
     if opts.no_ollama { a.push("--no-ollama".into()); }
     if let Some(m) = opts.model.as_ref().filter(|m| !m.is_empty()) { a.push("--model".into()); a.push(m.clone()); }
     if opts.limit > 0 { a.push("--limit".into()); a.push(opts.limit.to_string()); }
@@ -100,7 +100,7 @@ async fn preflight(opts: PreflightOpts) -> Result<serde_json::Value, String> {
 }
 
 #[derive(Deserialize)]
-struct RunOpts { root: String, out: String, threshold: f64, no_ollama: bool, model: Option<String>, detail: Vec<String>, limit: u32, categories: Option<String>, reclassify: bool }
+struct RunOpts { root: String, threshold: f64, no_ollama: bool, model: Option<String>, detail: Vec<String>, limit: u32, categories: Option<String>, reclassify: bool }
 
 #[derive(Serialize, Clone)]
 struct RunLine { stream: &'static str, line: String }
@@ -108,7 +108,7 @@ struct RunLine { stream: &'static str, line: String }
 struct RunExit { code: Option<i32>, cancelled: bool }
 
 fn run_args(o: &RunOpts) -> Vec<String> {
-    let mut a: Vec<String> = vec!["photos".into(), o.root.clone(), "--out".into(), o.out.clone(), "--threshold".into(), format!("{}", o.threshold)];
+    let mut a: Vec<String> = vec!["photos".into(), o.root.clone(), "--threshold".into(), format!("{}", o.threshold)];
     if o.no_ollama { a.push("--no-ollama".into()); }
     if let Some(m) = o.model.as_ref().filter(|m| !m.is_empty()) { a.push("--model".into()); a.push(m.clone()); }
     if !o.detail.is_empty() { a.push("--detail".into()); a.push(o.detail.join(",")); }
@@ -122,9 +122,8 @@ fn run_args(o: &RunOpts) -> Vec<String> {
 fn start_run(opts: RunOpts, app: AppHandle, procs: State<Procs>) -> Result<Vec<String>, String> {
     let mut guard = procs.run.lock().unwrap();
     if guard.is_some() { return Err("a run is already active".into()); }
-    std::fs::create_dir_all(&opts.out).map_err(|e| e.to_string())?;
     let args = run_args(&opts);
-    let mut child = node_cmd(&args, &PathBuf::from(&opts.out)).spawn().map_err(|e| format!("cannot start node: {e}"))?;
+    let mut child = node_cmd(&args, &PathBuf::from(&opts.root)).spawn().map_err(|e| format!("cannot start node: {e}"))?;
     *procs.cancelled.lock().unwrap() = false;
     for (stream, pipe) in [("stdout", child.stdout.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>)), ("stderr", child.stderr.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>))] {
         if let Some(p) = pipe {
@@ -188,7 +187,7 @@ mod tests {
     use super::*;
     #[test]
     fn args_are_built_without_shell() {
-        let o = RunOpts { root: "C:/p hotos".into(), out: "C:/o".into(), threshold: 0.45, no_ollama: true, model: Some("gemma4:12b".into()), detail: vec!["check".into(), "document".into()], limit: 5, categories: None, reclassify: true };
-        assert_eq!(run_args(&o), vec!["photos", "C:/p hotos", "--out", "C:/o", "--threshold", "0.45", "--no-ollama", "--model", "gemma4:12b", "--detail", "check,document", "--limit", "5", "--reclassify"]);
+        let o = RunOpts { root: "C:/p hotos".into(), threshold: 0.45, no_ollama: true, model: Some("gemma4:12b".into()), detail: vec!["check".into(), "document".into()], limit: 5, categories: None, reclassify: true };
+        assert_eq!(run_args(&o), vec!["photos", "C:/p hotos", "--threshold", "0.45", "--no-ollama", "--model", "gemma4:12b", "--detail", "check,document", "--limit", "5", "--reclassify"]);
     }
 }

@@ -37,9 +37,9 @@ test('walk, thresholds, date fallback, sidecar text', () => {
 test('dry-run reads no content and writes nothing', async () => {
   const root = mkdtempSync(join(tmpdir(), 'at-photos-'));
   writeFileSync(join(root, 'a.jpg'), 'x'); writeFileSync(join(root, 'b.jpg'), 'x'); writeFileSync(join(root, 'b.jpg.yaml'), 'mine');
-  const out = join(root, 'out'), lines = [];
-  const r = await photosCommand(root, { url: 'http://127.0.0.1:11434', model: 'm' }, { out, threshold: 0.6, limit: 0, ollama: true, dryRun: true, detail: [] }, l => lines.push(l));
+  const lines = [];
+  const r = await photosCommand(root, { url: 'http://127.0.0.1:11434', model: 'm' }, { threshold: 0.6, limit: 0, ollama: true, dryRun: true, detail: [] }, l => lines.push(l));
   assert.equal(r.photos, 2); assert.equal(r.existing, 1);
-  assert.ok(!existsSync(out)); assert.ok(!existsSync(join(root, 'a.jpg.yaml')));
+  assert.ok(!existsSync(join(root, '.index'))); assert.ok(!existsSync(join(root, 'a.jpg.yaml')));
   assert.equal(readFileSync(join(root, 'b.jpg.yaml'), 'utf8'), 'mine');
 });

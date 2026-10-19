@@ -13,4 +13,4 @@ pnpm test                    # pure UI logic tests
 ```
 
 Env overrides: `MEDIATUNA_REPO` (repo root; default is the checkout it was built from), `MEDIATUNA_NODE`,
-`PHOTO_DESK_OUT` / `PHOTO_DESK_ROOT` (pre-fill folders).
+`PHOTO_DESK_ROOT` (pre-fill the photos folder; results go in its hidden `.index` folder).

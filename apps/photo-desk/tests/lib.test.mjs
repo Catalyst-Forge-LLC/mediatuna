@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newProgress, applyLine, stats, fmtDuration, finish, isActive, suggestIndex } from '../src/lib/progress.js';
+import { newProgress, applyLine, stats, fmtDuration, finish, isActive } from '../src/lib/progress.js';
 import { filterPhotos, emptyFilter, toCsv, toList } from '../src/lib/filters.js';
 import { parseCategories, serializeCategories, validName } from '../src/lib/categories.js';
 
@@ -24,7 +24,6 @@ test('early exit never stays in starting', () => {
   const b = newProgress(0, 'starting'); finish(b, 1, {}, 5); assert.equal(b.phase, 'failed'); assert.match(b.errors[0], /exit code 1/);
   const c = newProgress(0, 'starting'); finish(c, null, { paused: true }); assert.equal(c.phase, 'paused');
   const d = newProgress(0, 'starting'); applyLine(d, 'clip 1/2'); finish(d, 0); assert.equal(d.phase, 'failed', 'exit 0 without summary is not success');
-  assert.equal(suggestIndex('D:\\Photos\\'), 'D:\\Photos-index'); assert.equal(suggestIndex('D:\\'), 'D:\\photos-index'); assert.equal(suggestIndex(''), '');
 });
 test('filters, sort, export', () => {
   const all = [{ id: 0, rel: 'a/beach.jpg', path: 'C:\\a\\beach.jpg', category: 'family', confidence: 0.9, source: 'clip', date: '2009-07-01', camera: 'X', has_gps: true, tags: ['beach'], description: '=cmd' },
