@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/static/logo.png" alt="MediaTuna" width="440">
+  <img src="https://mediatuna.dev/logo.png" alt="MediaTuna" width="440">
 </p>
 
 # MediaTuna
@@ -9,6 +9,15 @@ MediaTuna makes older home video and audio easy to play in modern formats. It co
 A home archive is mixed types, interlaced DV, missing tags, and Windows dates that broke after a copy. One pass. A preflight table. Skip work that is already done. Deletes only after you confirm.
 
 **Docs:** [mediatuna.dev/docs](https://mediatuna.dev/docs) · **Site:** [mediatuna.dev](https://mediatuna.dev)
+
+## Choose the job
+
+| You have | Use | What you get |
+| --- | --- | --- |
+| Older video or audio that is awkward to play | [Convert recordings](#quick-start) | MP4 or MP3 playback copies, with available dates and tags carried across. |
+| A photo collection that is hard to browse | [Classify photos from a checkout](#photos) | Category sidecars and a local index/viewer; originals stay in place. |
+
+The routes have different prerequisites. Video/audio conversion needs ffmpeg; photo classification uses the CLIP/Python setup and a local Ollama vision model described in the photo guide.
 
 ## Install
 
@@ -49,10 +58,12 @@ Stays 100% local. Flags, logging, dates, and recovery live in the [docs](docs/RE
 
 ## Photos
 
-`mediatuna photos <dir>` sorts a photo archive locally into family, car, check, document, landscape, pets, food and other.
+`mediatuna photos <dir>` classifies a photo archive locally into family, car, check, document, landscape, pets, food and other.
 CLIP runs on your GPU first, and only the unsure photos go to a local Ollama vision model. Each photo gets a `<photo>.yaml`
 sidecar (never overwritten), and `photos.json` indexes them all. `mediatuna photos view` opens a loopback viewer, and
 `apps/photo-desk` is the desktop app. Originals are only read. See [docs/photos.md](docs/photos.md).
+
+The commands below run from a repository checkout after installing its dependencies. They write category sidecars and an index; they do not move photos into category folders.
 
 ```bash
 powershell -ExecutionPolicy Bypass -File tools/photo_clip/setup.ps1   # once: local CUDA venv

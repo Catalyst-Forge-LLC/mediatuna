@@ -8,8 +8,7 @@ product:
 features:
   - id: mediatuna
     name: mediatuna
-    description: Make sure the old files can still play. Local convert to MP4 and
-      MP3, dates kept.
+    description: Make sure the old files can still play. Local convert to MP4 and MP3, dates kept.
     type: feature
     recognition: candidate
     lifecycle: unknown
@@ -56,8 +55,7 @@ features:
         state: current
         assertion:
           field: capability
-          value: Make sure the old files can still play. Local convert to MP4 and MP3,
-            dates kept.
+          value: Make sure the old files can still play. Local convert to MP4 and MP3, dates kept.
           claim: package.json names this package. This is not a confirmed capability list.
         declaration:
           actor: xfacts-add-labels

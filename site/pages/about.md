@@ -39,6 +39,10 @@ mediatuna "./archives/sample-shelf" --output "./converted"
 
 A fictional shelf (`2010-09-24-Recording011.AVI`, `16-05-24-17-19-01.MOV`, `picnic-clip.wav`, `porch-talk.mp3`) shows planned names, date sources, and the next-run `skip (exists)` / `skip (normalized)` result in [Archive example](/docs/archive-example/).
 
+## Looking for photos instead?
+
+For a collection of still images, the [photo guide](https://github.com/Catalyst-Forge-LLC/mediatuna/blob/main/docs/photos.md) describes the separate classification workflow and checkout setup. It writes category sidecars and a local index you can browse; it does not move or convert the originals. Its Python/CLIP and local vision-model prerequisites differ from the video/audio conversion path above.
+
 ## What you get
 
 - Camcorder and home video → MP4
