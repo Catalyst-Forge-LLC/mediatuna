@@ -6,7 +6,9 @@ The old files are hard to play, hard to date, and hard to find. **MediaTuna** tu
 
 A home archive is mixed types, interlaced DV, missing tags, and Windows dates that broke after a copy. Camcorder files (AVI, MOV, MOD, VOB, MTS, and the rest) become MP4. Audio (FLAC, WMA, WAV, already-good MP3s) becomes MP3, or is skipped when it is already fine. One pass, a preflight table, skip work that is already done, deletes only after you confirm.
 
-Stays 100% local.
+For still images, the separate [photo workflow](https://github.com/Catalyst-Forge-LLC/mediatuna/blob/main/docs/photos.md) writes category sidecars and a local index/viewer without moving or converting originals. It requires a checkout and Python/CLIP setup, with an optional local Ollama vision pass.
+
+Conversion and photo processing run on your machine.
 
 ## Archive workflow
 

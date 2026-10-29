@@ -27,6 +27,15 @@ order: 1
 <p class="example-links"><a href="/docs/archive-example/">Read the full archive walkthrough</a></p>
 </figure></section>
 
+## Choose the job
+
+| You have | Use | What you get |
+| --- | --- | --- |
+| Older video or audio that is awkward to play | [Convert recordings](/install) | MP4 or MP3 playback copies with available dates and tags |
+| A photo collection that is hard to browse | [Classify photos](https://github.com/Catalyst-Forge-LLC/mediatuna/blob/main/docs/photos.md) | Category sidecars and a local index/viewer, with originals left in place |
+
+Photo classification is a separate checkout workflow. It needs the Python/CLIP setup and, for the optional vision pass, a local Ollama vision model. The npm video/audio conversion setup does not supply those components.
+
 ## First archive
 
 Keep a backup you can restore. Preview, try a short clip, then write the new files somewhere other than the originals.
@@ -38,10 +47,6 @@ mediatuna "./archives/sample-shelf" --output "./converted"
 ```
 
 A fictional shelf (`2010-09-24-Recording011.AVI`, `16-05-24-17-19-01.MOV`, `picnic-clip.wav`, `porch-talk.mp3`) shows planned names, date sources, and the next-run `skip (exists)` / `skip (normalized)` result in [Archive example](/docs/archive-example/).
-
-## Looking for photos instead?
-
-For a collection of still images, the [photo guide](https://github.com/Catalyst-Forge-LLC/mediatuna/blob/main/docs/photos.md) describes the separate classification workflow and checkout setup. It writes category sidecars and a local index you can browse; it does not move or convert the originals. Its Python/CLIP and local vision-model prerequisites differ from the video/audio conversion path above.
 
 ## What you get
 
