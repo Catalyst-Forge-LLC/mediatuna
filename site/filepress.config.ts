@@ -9,15 +9,14 @@ export default defineFilepressConfig({
 	lede: "Local command-line tool for home media",
 	url: 'https://mediatuna.dev',
 	author: 'Catalyst Forge LLC',
-	logo: '/logo.png',
-	ogImage: '/logo.png',
+	logo: null,
+	ogImage: '/og.png',
 	homePage: 'about',
 	topics: [
 		{ label: 'Guides', tag: 'guides' },
 		{ label: 'Release notes', tag: 'releases' }
 	],
 	nav: [
-		{ label: 'Home', href: '/' },
 		{ label: 'Docs', href: '/docs/' },
 		{ label: 'Posts', href: '/writing' },
 		{ label: 'Install', href: '/install' },
