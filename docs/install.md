@@ -5,6 +5,7 @@
 - [Node.js](https://nodejs.org/) 18+
 - **ffmpeg** and **ffprobe** on PATH ([download](https://ffmpeg.org/download.html))
 - **Everything** (`es.exe`) only for `--dupe-report` and `--recup-map` — the index must be running
+- Photo classification also needs the CLIP Python setup in [Photos](./photos.md). ffmpeg is not required for photos.
 
 ## npm (usual)
 
@@ -13,7 +14,7 @@ npm install -g mediatuna
 mediatuna --version
 ```
 
-That prints the version and the installed script path. Your local agent can run `mediatuna` once it is on PATH.
+That prints the version and the installed script path. Your local agent can run `mediatuna` once it is on PATH. The same install includes `mediatuna photos`; CLIP still needs the Python setup on the [Photos](./photos.md) page.
 
 The published package includes the [agent skill](../skills/mediatuna/SKILL.md). Copy it from the global install:
 

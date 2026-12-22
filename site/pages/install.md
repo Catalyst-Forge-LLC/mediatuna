@@ -4,7 +4,7 @@ description: npm install -g mediatuna. Node, ffmpeg, then mediatuna --version.
 order: 1
 ---
 
-**Node.js 18+** and **ffmpeg** / **ffprobe** on PATH. More setup, tests, and the flag list: [docs](/docs/install/).
+**Node.js 18+** and **ffmpeg** / **ffprobe** on PATH. More setup, tests, and the flag list: [docs](/docs/install/). Photo classification also needs the CLIP setup on [Photos](/docs/photos/).
 
 ### npm
 

@@ -9,9 +9,10 @@ Engineering roadmap and test backlog stay in [specs/](../specs/README.md).
 | [Install](./install.md) | `npm install -g mediatuna`; checkout is for development |
 | [Usage](./usage.md) | First-archive workflow and examples |
 | [Archive example](./archive-example.md) | Fictional before and after, date sources, next-run skips |
+| [Photos](./photos.md) | Local photo classification, sidecars, viewer, Photo Desk |
 | [Agents](./agents.md) | Local agent + copyable skill; not MCP |
-| [Options](./options.md) | Every flag, plus exit codes |
+| [Options](./options.md) | Convert flags, plus exit codes. Photo flags: [photos](./photos.md) |
 | [Safety](./safety.md) | Backups, deletes, “same file,” tests |
 | [Notes](./notes.md) | Logs, resume, dates, audio copy, optional ledger, recovery helpers |
 
-`mediatuna --help` prints the same flag list as [options](./options.md).
+`mediatuna --help` prints the convert flag list as [options](./options.md). `mediatuna photos --help` prints the photo commands.

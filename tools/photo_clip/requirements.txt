@@ -1,4 +1,4 @@
-# Install torch with CUDA first (see setup.ps1), then: pip install -r requirements.txt
+# Install torch first (see setup.ps1 or setup.sh), then: pip install -r requirements.txt
 open_clip_torch>=2.24
 pillow>=10.0
 pillow-heif>=0.16

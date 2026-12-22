@@ -28,10 +28,13 @@ jobs:
 
       - run: pnpm test
 
+      - run: pnpm test:photo-desk
+
       - name: CLI smoke
         run: |
           node index.js --version
-          node index.js --help | head -5
+          node index.js --help | head -8
+          node index.js photos --help | head -5
 
   ffmpeg:
     runs-on: ubuntu-latest

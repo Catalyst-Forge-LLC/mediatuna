@@ -1,6 +1,6 @@
 # Options
 
-Unknown flags produce an error. `mediatuna --help` prints this list.
+Unknown flags produce an error. `mediatuna --help` prints this list. Photo commands and flags are on [Photos](./photos.md) and in `mediatuna photos --help`.
 
 | Flag | Description |
 |------|-------------|

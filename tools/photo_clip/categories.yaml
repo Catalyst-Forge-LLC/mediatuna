@@ -1,4 +1,4 @@
-# Zero-shot categories for archivetuna photos. Each category gets several prompts;
+# Zero-shot categories for mediatuna photos. Each category gets several prompts;
 # image/text similarity is averaged over a category's prompts. Edit freely.
 model: ViT-L-14-quickgelu  # quickgelu matches the openai weights
 pretrained: openai

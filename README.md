@@ -8,14 +8,14 @@ MediaTuna makes older home video and audio easy to play in modern formats. It co
 
 A home archive is mixed types, interlaced DV, missing tags, and Windows dates that broke after a copy. One pass. A preflight table. Skip work that is already done. Deletes only after you confirm.
 
-**Docs:** [mediatuna.dev/docs](https://mediatuna.dev/docs) · **Site:** [mediatuna.dev](https://mediatuna.dev)
+**Docs:** [mediatuna.dev/docs](https://mediatuna.dev/docs) · **Site:** [mediatuna.dev](https://mediatuna.dev) · [Origin journal](ORIGIN-JOURNAL.md)
 
 ## Choose the job
 
 | You have | Use | What you get |
 | --- | --- | --- |
 | Older video or audio that is awkward to play | [Convert recordings](#quick-start) | MP4 or MP3 playback copies, with available dates and tags carried across. |
-| A photo collection that is hard to browse | [Classify photos from a checkout](#photos) | Category sidecars and a local index/viewer; originals stay in place. |
+| A photo collection that is hard to browse | [Classify photos](#photos) | Category sidecars and a local index/viewer; originals stay in place. |
 
 The routes have different prerequisites. Video/audio conversion needs ffmpeg; photo classification uses the CLIP/Python setup and a local Ollama vision model described in the photo guide.
 
@@ -63,18 +63,20 @@ CLIP runs on your GPU first, and only the unsure photos go to a local Ollama vis
 sidecar (never overwritten), and `photos.json` indexes them all. `mediatuna photos view` opens a loopback viewer, and
 `apps/photo-desk` is the desktop app. Originals are only read. See [docs/photos.md](docs/photos.md).
 
-The commands below run from a repository checkout after installing its dependencies. They write category sidecars and an index; they do not move photos into category folders.
+The photo CLI ships with `npm install -g mediatuna`. CLIP still needs the one-time Python setup below. Photo Desk is a checkout app. These commands write category sidecars and an index; they do not move photos into category folders.
 
 ```bash
-powershell -ExecutionPolicy Bypass -File tools/photo_clip/setup.ps1   # once: local CUDA venv
-node index.js photos /d/Photos --dry-run
-node index.js photos /d/Photos          # results in /d/Photos/.index (hidden)
-node index.js photos view /d/Photos
+# once: local CLIP venv
+powershell -ExecutionPolicy Bypass -File tools/photo_clip/setup.ps1   # Windows
+# bash tools/photo_clip/setup.sh                                     # macOS / Linux
+mediatuna photos /d/Photos --dry-run
+mediatuna photos /d/Photos          # results in /d/Photos/.index (hidden)
+mediatuna photos view /d/Photos
 ```
 
 ## Agents
 
-A **local agent** (Cursor, Claude Code, and the like) can dry-run, sample, and convert for you. It should call `mediatuna`, not invent an ffmpeg command line. [Agents](docs/agents.md).
+A **local agent** (Cursor, Claude Code, and the like) can dry-run, sample, convert, or classify photos for you. It should call `mediatuna`, not invent an ffmpeg command line. [Agents](docs/agents.md).
 
 ## Safety
 
@@ -87,8 +89,9 @@ Hardening is care, not a guarantee. Encoding is lossy; “same file” is usuall
 Checkout, `pnpm install`, and `npm link`: [full install](docs/install.md).
 
 ```bash
-pnpm test           # unit suite; ffmpeg cases run only if ffmpeg is on PATH
-pnpm test:ffmpeg    # synthetic encode checks
+pnpm test             # unit suite; ffmpeg cases run only if ffmpeg is on PATH
+pnpm test:ffmpeg      # synthetic encode checks
+pnpm test:photo-desk  # Photo Desk UI helpers
 ```
 
 Core logic is in `lib/`; `index.js` is the CLI. Site (FilePress + docs mount): `pnpm site:dev`. [Install / development](docs/install.md).

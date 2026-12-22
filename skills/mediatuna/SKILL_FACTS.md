@@ -6,7 +6,7 @@ version: 1.22.18
 status: active
 license: MIT
 kind: cursor-skill
-purpose: "Runs the MediaTuna local CLI to batch-convert home video/audio archives to MP4 and MP3 (ffmpeg, dates, skip-already-done)."
+purpose: "Runs the MediaTuna local CLI to batch-convert home video/audio archives to MP4 and MP3, and to classify photo folders locally."
 homepage: "https://mediatuna.dev"
 repository: "https://github.com/Catalyst-Forge-LLC/mediatuna"
 provenance:
@@ -43,7 +43,7 @@ credits:
 
 ## Purpose
 
-Runs the MediaTuna local CLI to batch-convert home video/audio archives to MP4 and MP3 (ffmpeg, dates, skip-already-done).
+Runs the MediaTuna local CLI to batch-convert home video/audio archives to MP4 and MP3, and to classify photo folders locally.
 
 ## Provenance
 

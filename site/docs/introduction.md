@@ -6,7 +6,7 @@ The old files are hard to play, hard to date, and hard to find. **MediaTuna** tu
 
 A home archive is mixed types, interlaced DV, missing tags, and Windows dates that broke after a copy. Camcorder files (AVI, MOV, MOD, VOB, MTS, and the rest) become MP4. Audio (FLAC, WMA, WAV, already-good MP3s) becomes MP3, or is skipped when it is already fine. One pass, a preflight table, skip work that is already done, deletes only after you confirm.
 
-For still images, the separate [photo workflow](https://github.com/Catalyst-Forge-LLC/mediatuna/blob/main/docs/photos.md) writes category sidecars and a local index/viewer without moving or converting originals. It requires a checkout and Python/CLIP setup, with an optional local Ollama vision pass.
+For still images, the separate [photo workflow](/docs/photos/) writes category sidecars and a local index/viewer without moving or converting originals. It needs the Python/CLIP setup, with an optional local Ollama vision pass.
 
 Conversion and photo processing run on your machine.
 
@@ -40,12 +40,13 @@ It is **not** a GUI editor, a cloud library, or a backup. Keep a copy you can re
 
 ## Agents
 
-A **local agent** can dry-run, sample, and convert. It should call `mediatuna`, not invent an ffmpeg command line. [Agents](/docs/agents/).
+A **local agent** can dry-run, sample, convert, or classify photos. It should call `mediatuna`, not invent an ffmpeg command line. [Agents](/docs/agents/).
 
 ## Next
 
 - [Install](/docs/install/) — `npm install -g mediatuna`
 - [Usage](/docs/usage/) — first archive, then the rest of the examples
 - [Archive example](/docs/archive-example/) — fictional before and after
+- [Photos](/docs/photos/) — classify a photo folder locally
 - [Agents](/docs/agents/) — let Cursor or Claude Code run the CLI
 - [Safety](/docs/safety/) — backups, deletes, what the test suite is not

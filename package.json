@@ -57,6 +57,7 @@
     "tools/photo_clip/*.py",
     "tools/photo_clip/*.yaml",
     "tools/photo_clip/requirements.txt",
-    "tools/photo_clip/setup.ps1"
+    "tools/photo_clip/setup.ps1",
+    "tools/photo_clip/setup.sh"
   ]
 }

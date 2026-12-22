@@ -2,14 +2,15 @@
 name: mediatuna
 description: >-
   Runs the MediaTuna local CLI to batch-convert home video/audio archives to
-  MP4 and MP3 (ffmpeg, dates, skip-already-done). Use when the user mentions
-  MediaTuna, old camcorder files, PhotoRec dumps, or converting a folder
-  of AVI/MOV/MOD/VOB/FLAC/WMA to playable files.
+  MP4 and MP3 (ffmpeg, dates, skip-already-done) and to classify photo folders
+  locally. Use when the user mentions MediaTuna, old camcorder files, PhotoRec
+  dumps, converting a folder of AVI/MOV/MOD/VOB/FLAC/WMA to playable files, or
+  sorting a photo archive.
 ---
 
 # MediaTuna
 
-Local batch convert. Stays 100% local. The CLI is the only encoder — do not replace it with a hand-rolled ffmpeg line.
+Local batch convert and local photo classification. Stays 100% local. The CLI is the only encoder — do not replace it with a hand-rolled ffmpeg line. Photo work goes through `mediatuna photos`, not a separate CLIP or Ollama script.
 
 ## Before any write
 
@@ -33,12 +34,27 @@ mediatuna "./archives/media" --sample 20 --output "./samples"
 mediatuna "./archives/media" --output "./converted"
 ```
 
+## Photos
+
+`mediatuna photos <dir>` writes `<photo>.yaml` sidecars and a hidden `<dir>/.index`. It does not move, rename, or re-encode originals.
+
+1. Confirm CLIP is set up (`tools/photo_clip/setup.ps1` on Windows, `tools/photo_clip/setup.sh` on macOS/Linux, or `MEDIATUNA_PYTHON`). If the venv is missing, stop and point at https://mediatuna.dev/docs/photos/
+2. Dry-run first. It reads no photo content:
+
+```bash
+mediatuna photos "./archives/photos" --dry-run
+```
+
+3. Prefer a small `--limit` before a full folder. Use `--no-ollama` unless a local Ollama vision model is already available.
+4. Do not pass `--reclassify` unless the user asked to replace machine labels. Never overwrite `source: human` sidecars.
+
 ## Do not
 
 - `--delete-originals`, `--cleanup-originals`, or `--archive` unless the user explicitly asked **and** the backup exists.
 - `--force` on a first run.
-- Upload source media, samples, or logs that contain home paths to a remote host beyond what this agent session already does.
+- Upload source media, samples, photos, or logs that contain home paths to a remote host beyond what this agent session already does.
 - Promise lossless. Encodes are lossy. “Same file” is size or duration, not a bitstream compare.
+- Send photos to a cloud vision API. Ollama must stay on loopback.
 
 ## Useful flags
 
@@ -53,8 +69,10 @@ mediatuna "./archives/media" --output "./converted"
 | PhotoRec tree | `--recup-map` — add `--hash` before `--apply` or cleanup |
 | Dupes | `--dupe-report` (Everything / `es.exe` on Windows) |
 | Provenance on new files | `--ledger` (embed). Add `--ledger-json` for `.mediatuna/archive.json` |
+| Photo dry-run | `mediatuna photos <dir> --dry-run` |
+| CLIP only | `mediatuna photos <dir> --no-ollama` |
 
-Full list: https://mediatuna.dev/docs/options/ · safety: https://mediatuna.dev/docs/safety/
+Full list: https://mediatuna.dev/docs/options/ · photos: https://mediatuna.dev/docs/photos/ · safety: https://mediatuna.dev/docs/safety/
 
 ## Install
 

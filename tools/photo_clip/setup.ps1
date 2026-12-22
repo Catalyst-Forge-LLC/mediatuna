@@ -1,5 +1,7 @@
-# Creates tools/photo_clip/.venv with CUDA PyTorch + open_clip. Run from the repo root:
+# Creates tools/photo_clip/.venv with CUDA PyTorch + open_clip. Run from the repo root
+# or from the installed npm package directory:
 #   powershell -ExecutionPolicy Bypass -File tools/photo_clip/setup.ps1
+# macOS / Linux: bash tools/photo_clip/setup.sh
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $venv = Join-Path $here ".venv"

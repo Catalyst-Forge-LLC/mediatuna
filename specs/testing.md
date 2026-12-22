@@ -33,8 +33,10 @@ GitHub Actions: unit + `--version` / `--help` on Ubuntu + Node 22; a second job 
 | Safety copy | `test/safety.test.js` | Write banner, disk-space mock, lossy banner |
 | Audio policy | `test/audio-policy.test.js` | LAME map, normalized-MP3 skip rules |
 | Jobs | `test/jobs.test.js` | Cap + concurrency helper |
+| Photos | `test/photos.test.js`, `test/photos-preflight.test.js`, `test/photos-viewer.test.js`, `test/photos-desk.test.js` | Dates, dry-run, `.index`, preflight, viewer guards, sidecar edits |
+| Photo Desk helpers | `apps/photo-desk/tests/lib.test.mjs` (`pnpm test:photo-desk`) | Progress parsing, filters, category round-trip |
 
-**Not covered by automation today:** live ffmpeg encode, live ffprobe on files, TTY confirm scripts, Everything on a real index, Windows Recycle Bin, `index.js` as a process except `--help` / `--version` in CI.
+**Not covered by automation today:** live ffmpeg encode, live ffprobe on files, TTY confirm scripts, Everything on a real index, Windows Recycle Bin, `index.js` as a process except `--help` / `--version` in CI, a live CLIP/Ollama classify, Photo Desk as a launched Tauri app.
 
 ---
 

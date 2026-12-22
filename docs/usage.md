@@ -6,7 +6,7 @@ mediatuna [folder|file] [options]
 node index.js [folder|file] [options]
 ```
 
-Default is the current folder, top-level only, video and audio together.
+Default is the current folder, top-level only, video and audio together. Photo folders use `mediatuna photos`; see [Photos](./photos.md).
 
 ## First archive
 

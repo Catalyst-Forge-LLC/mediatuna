@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { walkPhotos, needsVision, photoDate, photoSidecarYaml, sidecarPath, photosCommand } from '../lib/photos/photos.js';
+
+const cli = fileURLToPath(new URL('../index.js', import.meta.url));
 
 test('photo dates use MediaTuna filename conventions plus camera names', () => {
   const r = { exif_date: null, mtime: 1600000000 };
@@ -42,4 +46,14 @@ test('dry-run reads no content and writes nothing', async () => {
   assert.equal(r.photos, 2); assert.equal(r.existing, 1);
   assert.ok(!existsSync(join(root, '.index'))); assert.ok(!existsSync(join(root, 'a.jpg.yaml')));
   assert.equal(readFileSync(join(root, 'b.jpg.yaml'), 'utf8'), 'mine');
+});
+
+test('top-level help and photos help mention the photo workflow', () => {
+  const top = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8' });
+  assert.equal(top.status, 0, top.stderr);
+  assert.match(top.stdout, /mediatuna photos --help/);
+  const photos = spawnSync(process.execPath, [cli, 'photos', '--help'], { encoding: 'utf8' });
+  assert.equal(photos.status, 0, photos.stderr);
+  assert.match(photos.stdout, /mediatuna photos <dir>/);
+  assert.match(photos.stdout, /setup\.sh/);
 });

@@ -61,6 +61,10 @@ const HELP = `MediaTuna — batch-convert a home media archive to MP4 and MP3
 (keeps dates, tags, and already-finished work)
 
 Usage: mediatuna [path] [options]
+       mediatuna photos --help
+
+Photos: mediatuna photos <dir> classifies a photo folder locally (CLIP, optional Ollama).
+Originals stay in place. See mediatuna photos --help.
 
 Arguments:
   path                 File or folder to convert (default: current directory)

@@ -60,9 +60,9 @@ Preview with `--dry-run` first. Conversion is lossy, and these copies are not a 
 | You have | Use | What you get |
 | --- | --- | --- |
 | Older video or audio that is awkward to play | [Convert recordings](/install) | MP4 or MP3 playback copies with available dates and tags |
-| A photo collection that is hard to browse | [Classify photos](https://github.com/Catalyst-Forge-LLC/mediatuna/blob/main/docs/photos.md) | Category sidecars and a local index/viewer, with originals left in place |
+| A photo collection that is hard to browse | [Classify photos](/docs/photos/) | Category sidecars and a local index/viewer, with originals left in place |
 
-Photo classification is a separate checkout workflow. It needs the Python/CLIP setup and, for the optional vision pass, a local Ollama vision model. The npm video/audio conversion setup does not supply those components.
+Photo classification uses the same `mediatuna` CLI. It needs the Python/CLIP setup and, for the optional vision pass, a local Ollama vision model. ffmpeg is for video and audio conversion.
 
 ## First archive
 
