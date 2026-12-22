@@ -185,6 +185,47 @@ main.wrap > .home-with-rail:has(.stage) { display: block !important; }
 .prose .comparison-scroll { overflow-x: auto; }
 @media (max-width: 48rem) { .prose > table { display: block; overflow-x: auto; } }
 
+/* Demo controls. A picker chooses the example and a switch changes its state. Both sit on the
+ * demo they control, and neither is shaped like the main button. */
+.stage .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.stage .picker { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.0625rem; font-weight: 600; }
+.stage .picker select {
+	min-height: 48px; max-width: 100%; padding: 0 2.5rem 0 0.9rem; border: 2px solid currentColor; border-radius: var(--cta-radius, 6px);
+	background: transparent linear-gradient(45deg, transparent 50%, currentColor 50% 60%, transparent 60%) no-repeat right 1.25rem center / 0.5rem 0.4rem;
+	background-image: linear-gradient(45deg, transparent 50%, currentColor 0), linear-gradient(-45deg, transparent 50%, currentColor 0);
+	background-position: right 1.4rem top 53%, right 1rem top 53%; background-size: 0.42rem 0.42rem; background-repeat: no-repeat;
+	color: inherit; font: inherit; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.stage .picker option { background: #fff; color: #111; }
+.stage .switch { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: calc(var(--cta-radius, 6px) + 4px); background: var(--switch, rgba(0, 0, 0, 0.24)); }
+.stage .switch button { min-height: 44px; padding: 0.3rem 1.1rem; border: 0; border-radius: var(--cta-radius, 6px); background: transparent; color: var(--switch-ink, inherit); font-size: 1.0625rem; font-weight: 600; line-height: 1.15; }
+.stage .switch button[aria-pressed='true'] { background: var(--switch-on, #fff); color: var(--switch-on-ink, #111); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+
+/* xFacts labels keep the width of a label. */
+.home-with-rail:has(.stage) > .xfacts-rail { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 24rem)) !important; }
+
+/* Phones: one row of navigation, tables that keep readable columns, labels you swipe through. */
+@media (max-width: 40rem) {
+	.site-header .wrap { padding-block: 0.8rem 0.5rem; }
+	.site-nav { gap: 0 1.1rem; font-size: 1rem; }
+	.site-nav .nav-github .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.site-nav .nav-github { min-width: 32px; justify-content: flex-start; }
+	.site-footer .wrap, .site-footer .footer-end { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+	.site-footer :is(.footer-links, .footer-collections) { flex-wrap: wrap; gap: 0 1.25rem; justify-content: flex-start; }
+	.stage .demo-bar { align-items: stretch; }
+	.stage .demo-bar > * { flex: 1 1 100%; }
+	.stage .picker select { flex: 1; min-width: 0; }
+	.stage .switch { width: 100%; }
+	.prose pre, .prose pre code { font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+	.prose pre { padding: 1rem; tab-size: 2; }
+	.prose :is(th, td) { padding-right: 1rem; }
+	.prose table:has(tr > :nth-child(4)) { display: block; overflow-x: auto; }
+	.prose table:has(tr > :nth-child(4)) :is(th, td) { min-width: 8.5rem; }
+	.prose table:has(tr > :nth-child(4)) :is(th, td):first-child { min-width: 7rem; }
+	.home-with-rail:has(.stage) > .xfacts-rail:has(> :nth-child(2)) { display: flex !important; flex-flow: row nowrap !important; gap: 0.9rem; width: 100% !important; padding: 0 var(--gutter) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--gutter); }
+	.home-with-rail:has(.stage) > .xfacts-rail:has(> :nth-child(2)) > * { flex: 0 0 min(19rem, 84vw); scroll-snap-align: start; }
+}
+
 /* ---- This site only ---- */
 .site-title { font-weight: 400; }
 .prose > .stage { background: conic-gradient(from 160deg at 62% -12%, transparent 0 4deg, rgba(255, 255, 255, 0.17) 7deg 11deg, transparent 14deg 19deg, rgba(255, 255, 255, 0.13) 22deg 28deg, transparent 32deg 38deg, rgba(255, 255, 255, 0.12) 41deg 44deg, transparent 48deg), linear-gradient(#17a9bb, #0a86a5 38%, #06527c 72%, #042f52); }
@@ -207,12 +248,10 @@ main.wrap > .home-with-rail:has(.stage) { display: block !important; }
 .stage .file:last-child { text-align: right; }
 .stage[data-scene='preview'] .file:first-child { opacity: 0.8; }
 .stage .try { flex: 1 1 20.6rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; }
-.stage .try > div:first-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.stage .try button { min-height: 54px; padding: 0.35rem 1.4rem; border: 3px solid #ffe06a; border-radius: 8px; background: transparent; color: #fff; font-size: 1.1875rem; font-weight: 700; }
-.stage .try [aria-pressed='true'] { background: #ffe06a; color: #04263f; }
+.stage { --switch: rgba(2, 20, 38, 0.65); --switch-on: #ffe06a; --switch-on-ink: #04263f; }
 .stage .try p { min-height: 3.4rem; font-size: 1.125rem; line-height: 1.45; }
 @media (max-width: 62rem) { .stage { min-height: 0; } .stage .swim { margin-top: 1.5rem; padding-bottom: 4rem; } }
-@media (max-width: 40rem) { .stage .swim img { width: 150%; max-width: none; margin-left: -14%; } .stage .file:last-child { text-align: left; } .stage .try { align-items: flex-start; text-align: left; } .stage .try > div:first-child { justify-content: flex-start; } }
+@media (max-width: 40rem) { .stage .swim::before { height: 130px; top: 34%; background: repeating-linear-gradient(90deg, transparent 0 12px, #bdf3f2 12px 25px, transparent 25px 37px) 0 7px / 37px 11px repeat-x, repeating-linear-gradient(90deg, transparent 0 12px, #bdf3f2 12px 25px, transparent 25px 37px) 0 112px / 37px 11px repeat-x, linear-gradient(#58b7b3, #1b7a93) 0 25px / 100% 80px no-repeat, #06182a; } .stage .swim img { width: 108%; max-width: none; margin: 0 0 0 -3%; } .stage .swim { padding-bottom: 1.5rem; } .stage .files { flex-direction: column; align-items: stretch; } .stage .file { flex: none; } .stage .file:last-child { order: -1; } .stage .try { flex: none; } .stage .file:last-child { text-align: left; } .stage .try { align-items: stretch; text-align: left; } .stage .try p { min-height: 0; } }
 
 /* Wide screens: the header sits on the opening scene, so its material runs to the top edge. */
 @media (min-width: 75rem) {

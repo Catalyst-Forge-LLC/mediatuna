@@ -17,10 +17,7 @@ order: 1
 <div class="files">
 <p class="file"><span data-when="copy">Out at the head</span><span data-when="preview" hidden>It would become</span><b>2010-09-24-Recording011.mp4</b></p>
 <div class="try">
-<div role="group" aria-label="Run">
-<button type="button" data-set="preview" aria-pressed="false">Preview</button>
-<button type="button" data-set="copy" aria-pressed="true">Make the copy</button>
-</div>
+<div class="switch" role="group" aria-label="Run"><button type="button" data-set="preview" aria-pressed="false">Preview</button><button type="button" data-set="copy" aria-pressed="true">Make the copy</button></div>
 <div aria-live="polite">
 <p data-when="copy">It plays, with its date: 24 September 2010. The original stays where it was.</p>
 <p data-when="preview" hidden>Nothing is written yet. The date comes from the filename: 24 September 2010.</p>
@@ -99,6 +96,6 @@ The format list and the rest of the options live in the [docs](/docs/).
   <a class="cta cta-secondary" href="/writing">Read the posts</a>
 </div>
 
-Built by [Catalyst Forge LLC](https://www.catalystforge.com).
+Built by [Catalyst Forge LLC](https://catalystforge.com/tools/).
 
 <script src="/scene.js" defer></script>
